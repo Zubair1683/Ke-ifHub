@@ -45,6 +45,13 @@ if (fs.existsSync(clientDist)) {
     app.use(express.static(clientDist));
     app.get('*', (req, res) => res.sendFile(path.join(clientDist, 'index.html')));
 }
+const path = require('path');
+const dist = path.join(__dirname, '../client/dist');
+app.use(express.static(dist));
+app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
+    res.sendFile(path.join(dist, 'index.html'));
+});
 
 // ---------- errors ----------
 app.use((err, req, res, next) => {
